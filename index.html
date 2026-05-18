@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Besouro Gigante — Dynastes hercules</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:       #03050a;
+      --deep:        #070d06;
+      --forest:      #0c1a0a;
+      --shell-dark:  #142e12;
+      --shell-mid:   #1e4a1a;
+      --shell-light: #2c6825;
+      --iridescent:  #3a8c32;
+      --glow:        #6ecf5a;
+      --acid:        #b8e830;
+      --amber:       #e8921a;
+      --amber-bright:#ffb347;
+      --text-main:   #dde8cc;
+      --text-dim:    #7a9268;
+      --text-muted:  #3d5234;
+      --white:       #f0f5ea;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: var(--black);
+      overflow-x: hidden;
+    }
+
+    /* ── GRAIN OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 1000;
+      pointer-events: none;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size: 256px 256px;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      width: 100%;
+      min-height: 100svh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      overflow: hidden;
+      background: var(--black);
+    }
+
+    /* ── BACKGROUND LAYERS ── */
+    .hero__bg {
+      position: absolute; inset: 0; z-index: 0;
+    }
+
+    /* Radial jungle atmosphere */
+    .hero__bg::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 65% 45%, #0f2a0c 0%, transparent 65%),
+        radial-gradient(ellipse 50% 70% at 20% 80%, #061208 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 10%, #040a03 0%, transparent 55%),
+        linear-gradient(170deg, #03050a 0%, #060e05 40%, #030503 100%);
+    }
+
+    /* Beetle carapace — left side */
+    .hero__bg::after {
+      content: '';
+      position: absolute;
+      right: -2%;
+      top: 50%;
+      transform: translateY(-52%);
+      width: clamp(340px, 52vw, 820px);
+      aspect-ratio: 3 / 4;
+      background:
+        /* Specular highlight */
+        radial-gradient(ellipse 30% 20% at 38% 18%, rgba(110,207,90,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 20% 15% at 60% 28%, rgba(184,232,48,0.10) 0%, transparent 55%),
+        /* Iridescent shell zones */
+        radial-gradient(ellipse 85% 75% at 48% 42%,
+          #1e5c18 0%,
+          #163e12 20%,
+          #0f2a0c 45%,
+          #071408 70%,
+          transparent 88%),
+        radial-gradient(ellipse 55% 45% at 52% 55%,
+          rgba(60,140,50,0.6) 0%,
+          rgba(30,74,26,0.4) 40%,
+          transparent 75%);
+      border-radius: 44% 48% 52% 40% / 38% 45% 55% 42%;
+      filter: blur(0px);
+      box-shadow:
+        inset -40px -60px 120px rgba(0,0,0,0.8),
+        inset 30px 20px 80px rgba(58,140,50,0.12),
+        0 0 120px rgba(30,90,24,0.25),
+        0 0 300px rgba(15,42,12,0.4);
+      animation: breathe 8s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: translateY(-52%) scale(1); filter: blur(0px); }
+      50%       { transform: translateY(-50%) scale(1.015); filter: blur(0.5px); }
+    }
+
+    /* Shell texture segments */
+    .hero__shell-segments {
+      position: absolute;
+      right: -2%;
+      top: 50%;
+      transform: translateY(-52%);
+      width: clamp(340px, 52vw, 820px);
+      aspect-ratio: 3 / 4;
+      pointer-events: none;
+      overflow: hidden;
+      border-radius: 44% 48% 52% 40% / 38% 45% 55% 42%;
+      animation: breathe 8s ease-in-out infinite;
+    }
+
+    .hero__shell-segments::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        repeating-linear-gradient(
+          168deg,
+          transparent 0px,
+          transparent 18px,
+          rgba(46,112,36,0.06) 18px,
+          rgba(46,112,36,0.06) 19px
+        ),
+        repeating-linear-gradient(
+          78deg,
+          transparent 0px,
+          transparent 28px,
+          rgba(58,140,50,0.04) 28px,
+          rgba(58,140,50,0.04) 29px
+        );
+    }
+
+    /* Horn */
+    .hero__horn {
+      position: absolute;
+      right: clamp(140px, 25vw, 410px);
+      top: clamp(40px, 8vh, 120px);
+      width: clamp(18px, 2.2vw, 36px);
+      height: clamp(120px, 18vh, 240px);
+      background: linear-gradient(180deg,
+        #1a4a16 0%,
+        #122e0f 40%,
+        #0a1a08 100%);
+      border-radius: 50% 50% 20% 20% / 30% 30% 10% 10%;
+      transform: rotate(-8deg);
+      transform-origin: bottom center;
+      box-shadow: 2px 0 20px rgba(0,0,0,0.6), inset -3px 0 8px rgba(58,140,50,0.15);
+      animation: hornSway 12s ease-in-out infinite;
+    }
+
+    .hero__horn::after {
+      content: '';
+      position: absolute;
+      bottom: -8px; left: 50%;
+      transform: translateX(-50%);
+      width: clamp(30px, 4vw, 60px);
+      height: clamp(30px, 4vw, 60px);
+      background: radial-gradient(ellipse at 40% 35%, #1e5c18 0%, #0d200b 60%, transparent 85%);
+      border-radius: 50%;
+    }
+
+    @keyframes hornSway {
+      0%, 100% { transform: rotate(-8deg); }
+      50%       { transform: rotate(-6deg); }
+    }
+
+    /* Antennae */
+    .hero__antennae {
+      position: absolute;
+      right: clamp(170px, 28vw, 450px);
+      top: clamp(20px, 3vh, 50px);
+      pointer-events: none;
+    }
+
+    .antennae__arm {
+      position: absolute;
+      width: 2px;
+      height: clamp(60px, 9vh, 130px);
+      background: linear-gradient(180deg, transparent, #1e4a1a 30%, #122e0f);
+      transform-origin: bottom center;
+      border-radius: 2px;
+    }
+
+    .antennae__arm::after {
+      content: '';
+      position: absolute;
+      top: -6px; left: 50%;
+      transform: translateX(-50%);
+      width: 8px; height: 8px;
+      background: radial-gradient(circle, #3a8c32, #1a4a16);
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(58,140,50,0.5);
+    }
+
+    .antennae__arm:nth-child(1) { transform: rotate(-20deg); left: -18px; }
+    .antennae__arm:nth-child(2) { transform: rotate(15deg); left: 12px; }
+    .antennae__arm:nth-child(1) { animation: antennae1 7s ease-in-out infinite; }
+    .antennae__arm:nth-child(2) { animation: antennae2 9s ease-in-out infinite; }
+
+    @keyframes antennae1 {
+      0%, 100% { transform: rotate(-20deg); }
+      50%       { transform: rotate(-26deg); }
+    }
+    @keyframes antennae2 {
+      0%, 100% { transform: rotate(15deg); }
+      50%       { transform: rotate(22deg); }
+    }
+
+    /* ── PARTICLES ── */
+    .particles {
+      position: absolute; inset: 0; z-index: 1;
+      pointer-events: none; overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      animation: float linear infinite;
+      opacity: 0;
+    }
+
+    @keyframes float {
+      0%   { transform: translateY(0) translateX(0) scale(0.5); opacity: 0; }
+      10%  { opacity: 1; }
+      85%  { opacity: 0.6; }
+      100% { transform: translateY(-120vh) translateX(var(--drift)) scale(1.2); opacity: 0; }
+    }
+
+    /* ── SCAN LINE (documentary feel) ── */
+    .hero__scanline {
+      position: absolute; inset: 0; z-index: 2;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(0,0,0,0.018) 3px,
+        rgba(0,0,0,0.018) 4px
+      );
+    }
+
+    /* ── VIGNETTE ── */
+    .hero__vignette {
+      position: absolute; inset: 0; z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(ellipse 90% 85% at 50% 50%, transparent 50%, rgba(3,5,10,0.75) 100%);
+    }
+
+    /* ── CLASSIFICATION BADGE ── */
+    .hero__badge {
+      position: absolute;
+      top: clamp(24px, 4vh, 48px);
+      left: clamp(24px, 4vw, 64px);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: fadeSlideDown 1s ease 0.2s both;
+    }
+
+    .badge__dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--acid);
+      box-shadow: 0 0 0 3px rgba(184,232,48,0.2), 0 0 16px rgba(184,232,48,0.6);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(184,232,48,0.2), 0 0 16px rgba(184,232,48,0.6); }
+      50%       { box-shadow: 0 0 0 6px rgba(184,232,48,0.1), 0 0 28px rgba(184,232,48,0.8); }
+    }
+
+    .badge__label {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(9px, 1vw, 11px);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--acid);
+      opacity: 0.9;
+    }
+
+    /* ── CHANNEL / BROADCAST LINE ── */
+    .hero__channel {
+      position: absolute;
+      top: clamp(24px, 4vh, 48px);
+      right: clamp(24px, 4vw, 64px);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: fadeSlideDown 1s ease 0.4s both;
+    }
+
+    .channel__logo {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(18px, 2.2vw, 28px);
+      letter-spacing: 0.08em;
+      color: var(--white);
+      opacity: 0.6;
+    }
+
+    .channel__ep {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(8px, 0.85vw, 10px);
+      letter-spacing: 0.18em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      line-height: 1.4;
+    }
+
+    /* ── MAIN CONTENT ── */
+    .hero__content {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(100px, 16vh, 180px) clamp(24px, 7vw, 100px) clamp(40px, 6vh, 80px);
+      max-width: 58vw;
+      min-height: 100svh;
+    }
+
+    /* ── SPECIES TAG ── */
+    .hero__species-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: clamp(16px, 2.5vh, 32px);
+      animation: fadeSlideUp 1s ease 0.5s both;
+    }
+
+    .species-tag__line {
+      width: clamp(28px, 3vw, 48px);
+      height: 1px;
+      background: linear-gradient(90deg, var(--amber), transparent);
+    }
+
+    .species-tag__text {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(10px, 1.1vw, 13px);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--amber);
+      opacity: 0.95;
+    }
+
+    /* ── TITLE ── */
+    .hero__title {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(68px, 10.5vw, 168px);
+      line-height: 0.9;
+      letter-spacing: 0.01em;
+      color: var(--white);
+      margin-bottom: clamp(12px, 1.8vh, 24px);
+      animation: fadeSlideUp 1s ease 0.65s both;
+    }
+
+    .hero__title span {
+      display: block;
+      background: linear-gradient(135deg, var(--white) 0%, #b8d4a8 50%, var(--glow) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero__title .title--accent {
+      background: linear-gradient(135deg, var(--acid) 0%, var(--glow) 60%, #a8d430 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+    }
+
+    /* ── SCIENTIFIC NAME ── */
+    .hero__scientific {
+      font-family: 'Crimson Text', serif;
+      font-style: italic;
+      font-size: clamp(14px, 1.6vw, 22px);
+      color: var(--text-dim);
+      letter-spacing: 0.04em;
+      margin-bottom: clamp(18px, 2.8vh, 36px);
+      animation: fadeSlideUp 1s ease 0.8s both;
+    }
+
+    /* ── SUBTITLE ── */
+    .hero__subtitle {
+      font-family: 'Crimson Text', serif;
+      font-size: clamp(15px, 1.55vw, 21px);
+      line-height: 1.65;
+      color: var(--text-main);
+      opacity: 0.82;
+      max-width: 540px;
+      margin-bottom: clamp(32px, 5vh, 60px);
+      animation: fadeSlideUp 1s ease 0.95s both;
+    }
+
+    /* ── CTA ── */
+    .hero__cta-group {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      animation: fadeSlideUp 1s ease 1.1s both;
+    }
+
+    .btn-primary {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: clamp(14px, 1.8vh, 20px) clamp(28px, 3vw, 44px);
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(11px, 1.1vw, 14px);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--black);
+      background: var(--acid);
+      border: none;
+      cursor: pointer;
+      clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+      transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
+      text-decoration: none;
+    }
+
+    .btn-primary:hover {
+      background: var(--amber-bright);
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 8px 40px rgba(184,232,48,0.35);
+    }
+
+    .btn-primary svg {
+      width: 16px; height: 16px;
+      transition: transform 0.3s;
+    }
+
+    .btn-primary:hover svg { transform: translateX(4px); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(10px, 1vw, 12px);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      transition: color 0.3s;
+      text-decoration: none;
+    }
+
+    .btn-secondary::before {
+      content: '';
+      width: 20px; height: 1px;
+      background: var(--text-muted);
+      transition: width 0.3s, background 0.3s;
+    }
+
+    .btn-secondary:hover { color: var(--text-main); }
+    .btn-secondary:hover::before { width: 32px; background: var(--text-main); }
+
+    /* ── STATS BAR ── */
+    .hero__stats {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid rgba(58,140,50,0.18);
+      animation: fadeIn 1s ease 1.4s both;
+    }
+
+    .stat {
+      padding: clamp(18px, 2.5vh, 30px) clamp(20px, 2.5vw, 40px);
+      border-right: 1px solid rgba(58,140,50,0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.4s;
+    }
+
+    .stat:last-child { border-right: none; }
+
+    .stat::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 2px;
+      background: linear-gradient(90deg, var(--acid), var(--glow));
+      transition: width 0.6s ease;
+    }
+
+    .stat:hover { background: rgba(30,74,26,0.12); }
+    .stat:hover::after { width: 100%; }
+
+    .stat__value {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(28px, 3.5vw, 52px);
+      line-height: 1;
+      color: var(--white);
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .stat__unit {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(11px, 1.1vw, 15px);
+      color: var(--acid);
+      letter-spacing: 0.06em;
+    }
+
+    .stat__label {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(8px, 0.8vw, 10px);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .stat__icon {
+      position: absolute;
+      top: clamp(14px, 2vh, 22px);
+      right: clamp(16px, 2vw, 28px);
+      font-size: clamp(16px, 1.8vw, 24px);
+      opacity: 0.12;
+    }
+
+    /* ── SCROLL INDICATOR ── */
+    .hero__scroll {
+      position: absolute;
+      bottom: clamp(100px, 14vh, 160px);
+      right: clamp(24px, 4vw, 64px);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      animation: fadeIn 1.2s ease 1.6s both;
+    }
+
+    .scroll__track {
+      width: 1px;
+      height: clamp(48px, 6vh, 80px);
+      background: rgba(58,140,50,0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scroll__track::after {
+      content: '';
+      position: absolute;
+      top: -100%;
+      left: 0;
+      width: 100%; height: 50%;
+      background: linear-gradient(180deg, transparent, var(--acid));
+      animation: scrollDrop 2.2s ease-in-out infinite;
+    }
+
+    @keyframes scrollDrop {
+      0%   { top: -100%; opacity: 0; }
+      20%  { opacity: 1; }
+      100% { top: 200%; opacity: 0; }
+    }
+
+    .scroll__label {
+      font-family: 'Space Mono', monospace;
+      font-size: 8px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      writing-mode: vertical-lr;
+    }
+
+    /* ── CLASSIFICATION SIDEBAR ── */
+    .hero__classification {
+      position: absolute;
+      left: clamp(24px, 4vw, 64px);
+      bottom: clamp(110px, 15vh, 180px);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      animation: fadeIn 1s ease 1.3s both;
+    }
+
+    .class-row {
+      display: flex;
+      gap: 12px;
+      align-items: baseline;
+    }
+
+    .class-row__key {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(7px, 0.75vw, 9px);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      min-width: 68px;
+    }
+
+    .class-row__val {
+      font-family: 'Crimson Text', serif;
+      font-style: italic;
+      font-size: clamp(11px, 1.1vw, 14px);
+      color: var(--text-dim);
+    }
+
+    /* ── THREAT METER ── */
+    .hero__threat {
+      position: absolute;
+      top: 50%;
+      right: clamp(24px, 4vw, 64px);
+      transform: translateY(-50%);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      animation: fadeIn 1s ease 1.5s both;
+    }
+
+    .threat__label {
+      font-family: 'Space Mono', monospace;
+      font-size: 8px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      writing-mode: vertical-lr;
+      transform: rotate(180deg);
+    }
+
+    .threat__bar {
+      width: 3px;
+      height: clamp(80px, 12vh, 160px);
+      background: rgba(255,255,255,0.06);
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .threat__fill {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 72%;
+      background: linear-gradient(0deg, var(--amber), var(--acid));
+      border-radius: 2px;
+      animation: threatRise 2s ease 1.8s both;
+    }
+
+    @keyframes threatRise {
+      from { height: 0%; }
+      to   { height: 72%; }
+    }
+
+    .threat__val {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(14px, 1.5vw, 20px);
+      color: var(--amber);
+      letter-spacing: 0.06em;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(32px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .hero__content { max-width: 100%; padding-top: 120px; padding-bottom: 200px; }
+      .hero__bg::after, .hero__shell-segments, .hero__horn, .hero__antennae {
+        right: -30%; width: 100vw; opacity: 0.35;
+      }
+      .hero__stats { grid-template-columns: repeat(2, 1fr); }
+      .hero__classification { display: none; }
+      .hero__threat { display: none; }
+      .hero__scroll { display: none; }
+    }
+
+    @media (max-width: 480px) {
+      .hero__stats { grid-template-columns: repeat(2, 1fr); }
+      .btn-secondary { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<section class="hero" aria-label="Hero — Besouro Gigante">
+
+  <!-- Background -->
+  <div class="hero__bg" aria-hidden="true"></div>
+  <div class="hero__shell-segments" aria-hidden="true"></div>
+  <div class="hero__horn" aria-hidden="true"></div>
+  <div class="hero__antennae" aria-hidden="true">
+    <div class="antennae__arm"></div>
+    <div class="antennae__arm"></div>
+  </div>
+
+  <!-- Overlay effects -->
+  <div class="hero__scanline" aria-hidden="true"></div>
+  <div class="hero__vignette" aria-hidden="true"></div>
+
+  <!-- Particles -->
+  <div class="particles" aria-hidden="true" id="particles"></div>
+
+  <!-- Badge — live recording -->
+  <div class="hero__badge" role="status" aria-label="Transmissão ao vivo — Floresta Tropical Amazônica">
+    <div class="badge__dot"></div>
+    <span class="badge__label">Floresta Amazônica · Transmissão Ao Vivo</span>
+  </div>
+
+  <!-- Channel -->
+  <div class="hero__channel" aria-hidden="true">
+    <span class="channel__logo">NATURA&nbsp;WILD</span>
+    <span class="channel__ep">Temp. 03<br>Ep. 12</span>
+  </div>
+
+  <!-- Main content -->
+  <main class="hero__content">
+
+    <div class="hero__species-tag">
+      <div class="species-tag__line"></div>
+      <span class="species-tag__text">Coleoptera · Dynastinae · Documentário</span>
+    </div>
+
+    <h1 class="hero__title" aria-label="Besouro Gigante">
+      <span>Besouro</span>
+      <span class="title--accent">Gigante</span>
+    </h1>
+
+    <p class="hero__scientific">
+      <em>Dynastes hercules</em> — Linné, 1758
+    </p>
+
+    <p class="hero__subtitle">
+      O maior besouro do mundo emerge das sombras da floresta tropical.
+      Com seu chifre colossal e carapaça iridescente, o Dynastes hercules
+      governa o dossel amazônico há milhões de anos — uma armadura viva.
+    </p>
+
+    <div class="hero__cta-group">
+      <a href="#especie" class="btn-primary" aria-label="Explorar a espécie Besouro Gigante">
+        Explorar Espécie
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M3 8h10M9 4l4 4-4 4"/>
+        </svg>
+      </a>
+      <a href="#documentario" class="btn-secondary" aria-label="Assistir documentário completo">
+        Assistir Documentário
+      </a>
+    </div>
+
+  </main>
+
+  <!-- Classification sidebar -->
+  <aside class="hero__classification" aria-label="Classificação taxonômica">
+    <div class="class-row">
+      <span class="class-row__key">Ordem</span>
+      <span class="class-row__val">Coleoptera</span>
+    </div>
+    <div class="class-row">
+      <span class="class-row__key">Família</span>
+      <span class="class-row__val">Scarabaeidae</span>
+    </div>
+    <div class="class-row">
+      <span class="class-row__key">Subfam.</span>
+      <span class="class-row__val">Dynastinae</span>
+    </div>
+    <div class="class-row">
+      <span class="class-row__key">Gênero</span>
+      <span class="class-row__val">Dynastes</span>
+    </div>
+    <div class="class-row">
+      <span class="class-row__key">Espécie</span>
+      <span class="class-row__val">D. hercules</span>
+    </div>
+  </aside>
+
+  <!-- Threat meter -->
+  <div class="hero__threat" aria-label="Nível de ameaça: 72%">
+    <div class="threat__bar">
+      <div class="threat__fill"></div>
+    </div>
+    <span class="threat__val">72</span>
+    <span class="threat__label">Força Relativa</span>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="hero__scroll" aria-hidden="true">
+    <div class="scroll__track"></div>
+    <span class="scroll__label">Rolar</span>
+  </div>
+
+  <!-- Stats bar -->
+  <footer class="hero__stats" role="contentinfo" aria-label="Estatísticas da espécie">
+
+    <div class="stat">
+      <span class="stat__icon" aria-hidden="true">📏</span>
+      <div class="stat__value">
+        <span id="stat-size">17</span>
+        <span class="stat__unit">cm</span>
+      </div>
+      <span class="stat__label">Comprimento máximo</span>
+    </div>
+
+    <div class="stat">
+      <span class="stat__icon" aria-hidden="true">⚖️</span>
+      <div class="stat__value">
+        <span id="stat-weight">85</span>
+        <span class="stat__unit">g</span>
+      </div>
+      <span class="stat__label">Peso adulto</span>
+    </div>
+
+    <div class="stat">
+      <span class="stat__icon" aria-hidden="true">🌿</span>
+      <div class="stat__value">
+        <span id="stat-life">5</span>
+        <span class="stat__unit">anos</span>
+      </div>
+      <span class="stat__label">Expectativa de vida</span>
+    </div>
+
+    <div class="stat">
+      <span class="stat__icon" aria-hidden="true">💪</span>
+      <div class="stat__value">
+        <span id="stat-force">850</span>
+        <span class="stat__unit">×</span>
+      </div>
+      <span class="stat__label">Vezes seu próprio peso</span>
+    </div>
+
+  </footer>
+
+</section>
+
+<script>
+  // ── PARTICLES ──
+  (function spawnParticles() {
+    const container = document.getElementById('particles');
+    const colors = ['#b8e830','#6ecf5a','#3a8c32','#e8921a','#ffb347'];
+    const count = 28;
+
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+
+      const size   = Math.random() * 3 + 1;
+      const left   = Math.random() * 100;
+      const delay  = Math.random() * 18;
+      const dur    = Math.random() * 14 + 10;
+      const drift  = (Math.random() - 0.5) * 120;
+      const color  = colors[Math.floor(Math.random() * colors.length)];
+
+      p.style.cssText = `
+        width:${size}px; height:${size}px;
+        left:${left}%;
+        bottom:-8px;
+        background:${color};
+        box-shadow: 0 0 ${size * 3}px ${color};
+        animation-duration:${dur}s;
+        animation-delay:${delay}s;
+        --drift:${drift}px;
+      `;
+      container.appendChild(p);
+    }
+  })();
+
+  // ── COUNTER ANIMATION ──
+  function animateCounter(el, target, duration = 1800, startDelay = 1400) {
+    setTimeout(() => {
+      const start = performance.now();
+      const update = (now) => {
+        const t = Math.min((now - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - t, 3);
+        el.textContent = Math.round(ease * target);
+        if (t < 1) requestAnimationFrame(update);
+      };
+      requestAnimationFrame(update);
+    }, startDelay);
+  }
+
+  animateCounter(document.getElementById('stat-size'),   17,  1200, 1500);
+  animateCounter(document.getElementById('stat-weight'),  85,  1600, 1600);
+  animateCounter(document.getElementById('stat-life'),     5,   800, 1700);
+  animateCounter(document.getElementById('stat-force'),  850,  2000, 1800);
+
+  // ── PARALLAX (hero bg on mouse) ──
+  const hero = document.querySelector('.hero');
+  const shell = document.querySelector('.hero__bg');
+  const horn  = document.querySelector('.hero__horn');
+
+  if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    hero.addEventListener('mousemove', (e) => {
+      const { clientX, clientY, currentTarget } = e;
+      const cx = clientX / currentTarget.offsetWidth  - 0.5;
+      const cy = clientY / currentTarget.offsetHeight - 0.5;
+      shell.style.transform = `translate(${cx * -12}px, ${cy * -8}px)`;
+      if (horn) horn.style.transform = `rotate(${-8 + cx * 3}deg) translate(${cx * -6}px, ${cy * -4}px)`;
+    }, { passive: true });
+
+    hero.addEventListener('mouseleave', () => {
+      shell.style.transform = '';
+      if (horn) horn.style.transform = '';
+    });
+  }
+</script>
+
+</body>
+</html>
